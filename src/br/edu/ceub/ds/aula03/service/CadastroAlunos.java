@@ -5,27 +5,22 @@ import java.util.List;
 import br.edu.ceub.ds.aula03.model.Aluno;
 
 public class CadastroAlunos {
-    private List<Aluno> alunos = new ArrayList<>();
+    private List<Aluno> alunos;
 
-    public void adicionar(Aluno aluno) {
+    public CadastroAlunos() {
+        this.alunos = new ArrayList<>();
+    }
+
+    public void adicionarAluno(Aluno aluno) {
         alunos.add(aluno);
     }
 
-    public List<Aluno> listarTodos() {
+    public List<Aluno> getAlunos() {
         return alunos;
     }
 
-    public Aluno buscarPorNome(String nome) {
-        for (Aluno aluno : alunos) {
-            if (aluno.getNome().equalsIgnoreCase(nome)) {
-                return aluno;
-            }
-        }
-        return null;
-    }
-
-    // Método criado para a Opção D
-    public boolean existeAlunoComNome(String nome) {
-        return buscarPorNome(nome) != null;
+    // Método adicionado no Passo 6
+    public int contarAlunos() {
+        return alunos.size();
     }
 }

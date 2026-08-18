@@ -2,20 +2,31 @@ package br.edu.ceub.ds.aula03.model;
 
 public class Aluno {
     private String nome;
-    private int semestre;
-    private String curso;
+    private String matricula;
 
-    public Aluno(String nome, int semestre, String curso) {
+    public Aluno(String nome, String matricula) {
         this.nome = nome;
-        this.semestre = semestre;
-        this.curso = curso;
+        this.matricula = matricula;
     }
 
-    public String getNome() { return nome; }
-    public int getSemestre() { return semestre; }
-    public String getCurso() { return curso; }
+    public String getNome() {
+        return nome;
+    }
 
-    public String gerarResumo() {
-        return nome + " - " + curso + " - " + semestre + "º semestre";
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    public String getMatricula() {
+        return matricula;
+    }
+
+    public void setMatricula(String matricula) {
+        this.matricula = matricula;
+    }
+
+    @Override
+    public String toString() {
+        return "Nome: " + nome + " | Matrícula: " + matricula;
     }
 }

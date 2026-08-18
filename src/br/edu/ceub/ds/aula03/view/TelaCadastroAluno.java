@@ -1,116 +1,105 @@
 package br.edu.ceub.ds.aula03.view;
 
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+
 import br.edu.ceub.ds.aula03.model.Aluno;
 import br.edu.ceub.ds.aula03.service.CadastroAlunos;
 
 public class TelaCadastroAluno extends JFrame {
-    private JTextField campoNome;
-    private JTextField campoCurso;
-    private JTextField campoSemestre;
+
+    private JTextField txtNome;
+    private JTextField txtMatricula;
     private JTextArea areaResultado;
     private CadastroAlunos cadastro;
 
     public TelaCadastroAluno() {
         cadastro = new CadastroAlunos();
+
         setTitle("Cadastro de Alunos");
         setSize(500, 400);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
-        criarComponentes();
-    }
+        setLayout(new BorderLayout(10, 10));
 
-    private void criarComponentes() {
-        JPanel painel = new JPanel(new GridLayout(5, 2, 5, 5));
+        // Painel de Formulario (Entradas)
+        JPanel painelEntrada = new JPanel(new FlowLayout());
+        
+        painelEntrada.add(new JLabel("Nome:"));
+        txtNome = new JTextField(12);
+        painelEntrada.add(txtNome);
 
-        campoNome = new JTextField();
-        campoCurso = new JTextField();
-        campoSemestre = new JTextField();
+        painelEntrada.add(new JLabel("Matrícula:"));
+        txtMatricula = new JTextField(10);
+        painelEntrada.add(txtMatricula);
 
+        // Botões
+        JButton botaoCadastrar = new JButton("Cadastrar");
+        JButton botaoListar = new JButton("Listar Alunos");
+        
+        // Botão adicionado no Passo 6
+        JButton botaoTotal = new JButton("Total de alunos");
+
+        painelEntrada.add(botaoCadastrar);
+        painelEntrada.add(botaoListar);
+        painelEntrada.add(botaoTotal);
+
+        add(painelEntrada, BorderLayout.NORTH);
+
+        // Área de Resultado
         areaResultado = new JTextArea();
         areaResultado.setEditable(false);
+        add(new JScrollPane(areaResultado), BorderLayout.CENTER);
 
-        JButton botaoCadastrar = new JButton("Cadastrar");
-        JButton botaoListar = new JButton("Listar");
-        JButton botaoBuscar = new JButton("Buscar por nome");
-        JButton botaoLimpar = new JButton("Limpar campos");
-
+        // Ações dos Botões
         botaoCadastrar.addActionListener(e -> cadastrarAluno());
         botaoListar.addActionListener(e -> listarAlunos());
-        botaoBuscar.addActionListener(e -> buscarAluno());
-        botaoLimpar.addActionListener(e -> limparCampos());
-
-        painel.add(new JLabel("Nome:"));
-        painel.add(campoNome);
-        painel.add(new JLabel("Curso:"));
-        painel.add(campoCurso);
-        painel.add(new JLabel("Semestre:"));
-        painel.add(campoSemestre);
-        painel.add(botaoCadastrar);
-        painel.add(botaoListar);
-        painel.add(botaoBuscar);
-        painel.add(botaoLimpar);
-
-        add(painel, BorderLayout.NORTH);
-        add(new JScrollPane(areaResultado), BorderLayout.CENTER);
+        
+        // Ação do Botão adicionada no Passo 6
+        botaoTotal.addActionListener(e -> mostrarTotalAlunos());
     }
 
     private void cadastrarAluno() {
-        String nome = campoNome.getText().trim();
-        String curso = campoCurso.getText().trim();
-        String textoSemestre = campoSemestre.getText().trim();
+        String nome = txtNome.getText().trim();
+        String matricula = txtMatricula.getText().trim();
 
-        if (nome.isEmpty() || curso.isEmpty() || textoSemestre.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Preencha todos os campos.");
+        if (nome.isEmpty() || matricula.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Preencha todos os campos!", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        // Validação da Opção D (Impedir nome duplicado)
-        if (cadastro.existeAlunoComNome(nome)) {
-            JOptionPane.showMessageDialog(this, "Erro: Já existe um aluno cadastrado com o nome '" + nome + "'.");
-            return;
-        }
+        Aluno aluno = new Aluno(nome, matricula);
+        cadastro.adicionarAluno(aluno);
 
-        try {
-            int semestre = Integer.parseInt(textoSemestre);
-
-            Aluno aluno = new Aluno(nome, semestre, curso);
-            cadastro.adicionar(aluno);
-            areaResultado.setText("Aluno cadastrado com sucesso:\n" + aluno.gerarResumo());
-            limparCampos();
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Digite um número válido para o semestre.");
-        }
+        txtNome.setText("");
+        txtMatricula.setText("");
+        areaResultado.setText("Aluno cadastrado com sucesso!\n" + aluno);
     }
 
     private void listarAlunos() {
-        if (cadastro.listarTodos().isEmpty()) {
+        if (cadastro.getAlunos().isEmpty()) {
             areaResultado.setText("Nenhum aluno cadastrado.");
             return;
         }
 
-        StringBuilder texto = new StringBuilder();
-        for (Aluno aluno : cadastro.listarTodos()) {
-            texto.append(aluno.gerarResumo()).append("\n");
+        StringBuilder sb = new StringBuilder("--- Lista de Alunos ---\n");
+        for (Aluno a : cadastro.getAlunos()) {
+            sb.append(a).append("\n");
         }
-        areaResultado.setText(texto.toString());
+        areaResultado.setText(sb.toString());
     }
 
-    private void buscarAluno() {
-        String nome = campoNome.getText().trim();
-        Aluno encontrado = cadastro.buscarPorNome(nome);
-        if (encontrado == null) {
-            areaResultado.setText("Aluno não encontrado.");
-        } else {
-            areaResultado.setText("Encontrado: " + encontrado.gerarResumo());
-        }
-    }
-
-    private void limparCampos() {
-        campoNome.setText("");
-        campoCurso.setText("");
-        campoSemestre.setText("");
-        campoNome.requestFocus();
+    // Método auxiliar adicionado no Passo 6
+    private void mostrarTotalAlunos() {
+        areaResultado.setText("Total de alunos: " + cadastro.contarAlunos());
     }
 }
